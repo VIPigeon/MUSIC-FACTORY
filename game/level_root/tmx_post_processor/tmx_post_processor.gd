@@ -11,6 +11,7 @@ const SPAWN_CONFIG: TmxPostConfig = preload(
 ## Скрипт (класс) для корня уровня.
 const ROOT_LEVEL_SCRIPT: Script = preload("res://game/level_root/level_root.gd")
 
+const EXIT_DOOR_SCENE = preload("res://game/exit_door/exit_door.tscn")
 const TOWER_ON_SALE_SCENE = preload("res://game/tower/tower_on_sale/tower_on_sale.tscn")
 const TOWERS_ON_SALE_CONTAINER_NAME = "TowerOnSaleContainer"
 const TOWERS_CONTAINER_NAME = "TowersContainer"
@@ -52,6 +53,8 @@ func _post_process(base_node: Node2D) -> Node2D:
 	root_node.towers_container = towers_container
 	root_node.towers_on_sale_container = towers_on_sale_container
 
+	_import_exit_door(root_node)
+
 	var used_cells: Array[Vector2i] = _spawn_layer.get_used_cells()
 	for cell in used_cells:
 		_process_spawn_cell(_spawn_layer, cell, root_node)
@@ -80,6 +83,26 @@ func _cache_tile_layers(base_node: Node2D) -> void:
 		_wall_layer = _tile_layers.get(SPAWN_CONFIG.wall_layer_name)
 
 
+func _import_exit_door(root_node: LevelRoot) -> void:
+	var cost: Variant = root_node.get_meta("exit_door_cost", -1)
+	for layer: TileMapLayer in root_node.find_children("*", "TileMapLayer", true, false):
+		for cell: Vector2i in layer.get_used_cells():
+			var tile: TileData = layer.get_cell_tile_data(cell)
+			if tile == null or tile.get_meta("exit_door", false) != true:
+				continue
+			if not cost is int or cost < 0:
+				push_error("Укажите целое неотрицательное свойство карты exit_door_cost в Tiled.")
+				return
+			var door: ExitDoor = EXIT_DOOR_SCENE.instantiate()
+			door.position = root_node.to_local(layer.to_global(layer.map_to_local(cell)))
+			door.cost = cost
+			root_node.add_child(door, true)
+			door.owner = root_node
+			root_node.exit_door = door
+			layer.erase_cell(cell)
+			return
+
+
 ## Обработать тайл под спавн.
 func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRoot) -> void:
 	Log.debug("Обработка ячейки %s из слоя %s" % [cell, layer.name])
@@ -90,6 +113,7 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 		player.position = layer.map_to_local(cell)
 		root_node.add_child(player, true)
 		player.owner = root_node
+		root_node.player = player
 		Log.info("Игрок %s добавлен в позицию %s" % [player.name, player.position])
 		return
 

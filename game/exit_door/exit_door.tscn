@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cwtokrev03t1d"]
+
+[ext_resource type="Script" uid="uid://chqwf1g84hcmg" path="res://game/exit_door/exit_door.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dqcwhpmhqd0n4" path="res://game/exit_door/door.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://deikrp0xtp5sx" path="res://game/tower/tower_on_sale/tower_on_sale.tscn" id="3"]
+
+[sub_resource type="RectangleShape2D" id="Exit"]
+size = Vector2(16, 6)
+
+[node name="ExitDoor" type="Node2D" unique_id=855396533]
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1463021466]
+texture = ExtResource("2")
+hframes = 3
+
+[node name="ExitArea" type="Area2D" parent="." unique_id=957484945]
+position = Vector2(0, -10)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea" unique_id=128200222]
+shape = SubResource("Exit")
+disabled = true
+
+[node name="Shop" parent="." unique_id=1833212652 instance=ExtResource("3")]
+position = Vector2(0, 23)
+purchase_only = true
+purchase_enabled = false

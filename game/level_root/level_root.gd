@@ -39,6 +39,9 @@ class TileInfo extends RefCounted:
 ## Слой со спавном сущностей.
 @export var spawn_layer: TileMapLayer = null
 
+@export var player: Player
+@export var exit_door: ExitDoor
+
 ## Слой со стенами локации.
 @export var wall_layer: TileMapLayer = null
 
@@ -62,6 +65,15 @@ func _ready() -> void:
 		if child is TowerOnSale:
 			_towers_on_sale.push_back(child as TowerOnSale)
 
+	for shop in _towers_on_sale:
+		var tower: Node2D = shop.get_tower()
+		if tower == null:
+			continue
+		# башня магазина может ещё ждать отложенного добавления в контейнер
+		if tower.get_parent() == null:
+			towers_container.add_child(tower)
+		shop.bought.connect(_on_tower_bought)
+
 	# _inactive_towers & _active_towers
 	for child: Node in towers_container.get_children():
 		if child is not Node2D:
@@ -71,6 +83,13 @@ func _ready() -> void:
 			_inactive_towers[tower] = true # добавить в сет
 		else:
 			_active_towers[tower] = true # добавить в сет
+	_update_exit_progress()
+
+
+func _update_exit_progress() -> void:
+	if exit_door != null:
+		var active: int = _active_towers.size()
+		exit_door.update_progress(active, active + _inactive_towers.size())
 
 
 ## Найти слой уровня [TileMapLayer] по названию его узла. [br]
@@ -180,6 +199,7 @@ func _on_tower_bought(tower: Node2D) -> void:
 		return
 	_inactive_towers.erase(tower)
 	_active_towers[tower] = true
+	_update_exit_progress()
 
 
 ## Получить опорный слой для перевода координат. [br]

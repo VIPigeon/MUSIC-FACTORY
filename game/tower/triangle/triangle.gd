@@ -18,7 +18,6 @@ var tween: Tween
 func _ready() -> void:
 	sprite.play("idle")
 	$SplitArea.area_entered.connect(_on_split_area_entered)
-	player = $AudioStreamPlayer2D
 
 
 func shoot() -> void:

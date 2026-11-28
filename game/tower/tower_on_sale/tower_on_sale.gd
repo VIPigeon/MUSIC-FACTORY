@@ -4,6 +4,7 @@ extends Node2D
 
 ## Нужная сумма потрачена и башня теперь куплена (активна).
 signal bought(tower: Node2D)
+signal paid
 
 ## Запрос потратить монетки игрока (прошлый buy_tick). [br]
 ## [br]
@@ -29,6 +30,10 @@ signal spend_coins_request(coins: int)
 
 ## Конфигурация музыки башни.
 @export var tower_track: TowerTrack
+
+## покупка без спавна башни, например для двери.
+@export var purchase_only := false
+@export var purchase_enabled := true
 
 ## Фильтр цвета для неактивной башни.
 @export var inactive_color_filter: Color = Color(0.412, 0.412, 0.412, 0.784)
@@ -122,17 +127,20 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	if cost < 0:
+	buy_area.player_only = true
+	if cost < 0 and purchase_enabled:
 		Log.warn("Стоимость башни не определена (меньше 0)")
 	remain_cost = cost
 
-	if _tower == null:
+	if not purchase_only and _tower == null:
 		Log.err("Башня не была создана, магазин отключается. Ошибка конфигурации?")
 		deactivate()
 		return
 
-	if remain_cost == 0:
-		_spawn_tower()
+	if not purchase_only:
+		_assign_direction()
+	if purchase_enabled and remain_cost == 0:
+		complete_purchase()
 
 
 # Отобразить башню в редакторе (добавить preview)
@@ -150,7 +158,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not purchase_enabled:
 		return
 
 	var was_player_inside: bool = _is_player_inside
@@ -168,8 +176,8 @@ func _process(delta: float) -> void:
 		Log.debug("Игрок вошёл в зону магазина %s" % name)
 		if _request_status != RequestStatus.SENT_AWAITING:
 			Log.debug("Отправлен первый запрос потратить монетки в магазине %s" % name)
-			spend_coins_request.emit(1)
 			_request_status = RequestStatus.SENT_AWAITING
+			spend_coins_request.emit(1)
 		return
 
 	# внутри не первый тик
@@ -179,23 +187,23 @@ func _process(delta: float) -> void:
 	var is_enough_time_passed: bool = _time_since_buy_request > _current_buy_delay
 	var is_request_ready: bool = _request_status != RequestStatus.SENT_AWAITING
 	if is_enough_time_passed and is_request_ready:
-		spend_coins_request.emit(1)
 		_request_status = RequestStatus.SENT_AWAITING
+		spend_coins_request.emit(1)
 		Log.debug("Отправлен запрос потратить монетки в магазине %s" % name)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray = []
 
-	if cost < 0:
+	if cost < 0 and purchase_enabled:
 		var msg := "Стоимость башни не определена (cost = %s < 0)" % cost
 		warnings.push_back(msg)
 
-	if tower_scene == null:
+	if not purchase_only and tower_scene == null:
 		var msg := "Не указана сцена башни. Неизвестно, что спавнить при покупке."
 		warnings.push_back(msg)
 
-	if tower_container == null:
+	if not purchase_only and tower_container == null:
 		var msg := "Не указан контейнер для спавна башни."
 		warnings.push_back(msg)
 
@@ -228,8 +236,8 @@ func spend_coins(spent: int = 1) -> void:
 		)
 
 	remain_cost = max(0, remain_cost - spent)
-	if remain_cost == 0:
-		_spawn_tower()
+	if purchase_enabled and remain_cost == 0:
+		complete_purchase()
 
 	_current_buy_delay = _get_new_buy_delay()
 	_time_since_buy_request = 0.0
@@ -278,6 +286,24 @@ func _get_new_buy_delay() -> float:
 		Config.tower_buy_animation_min_delay,
 		min(1.0, _hold_time / Config.tower_buy_animation_time_to_full_speed),
 	)
+
+
+func enable_purchase() -> void:
+	purchase_enabled = true
+	cost_label.text = str(remain_cost)
+	if remain_cost == 0:
+		complete_purchase()
+
+
+func complete_purchase() -> void:
+	if not purchase_enabled or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	remain_cost = 0
+	if purchase_only:
+		deactivate()
+		paid.emit()
+	else:
+		_spawn_tower()
 
 
 func _spawn_tower() -> void:
