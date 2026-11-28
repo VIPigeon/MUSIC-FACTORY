@@ -28,7 +28,7 @@ signal spend_coins_request(coins: int)
 		remain_cost = cost
 
 ## Конфигурация музыки башни.
-@export var music_config: MusicConfig
+@export var tower_track: TowerTrack
 
 ## Фильтр цвета для неактивной башни.
 @export var inactive_color_filter: Color = Color(0.412, 0.412, 0.412, 0.784)
