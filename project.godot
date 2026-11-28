@@ -46,6 +46,7 @@ folder_colors={
 
 Player=""
 Bullet=""
+Wall="Коллизия стен или подобных им границ карты"
 
 [input]
 
