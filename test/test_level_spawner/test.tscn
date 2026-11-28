@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cyqsqr208epdh"]
+
+[ext_resource type="PackedScene" uid="uid://tctg5wok8uaa" path="res://test/test_level_spawner/test.tmx" id="1_sfaqk"]
+
+[node name="test" unique_id=746581006 node_paths=PackedStringArray("tile_layers") instance=ExtResource("1_sfaqk")]
+tile_layers = {
+"color": NodePath("color"),
+"decor": NodePath("decor"),
+"spawn": NodePath("spawn"),
+"walls": NodePath("walls")
+}
