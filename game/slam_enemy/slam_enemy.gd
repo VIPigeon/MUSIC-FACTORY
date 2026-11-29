@@ -18,6 +18,7 @@ signal wall_hit
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var sound: AudioStreamPlayer2D = $AudioStreamPlayer2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 ## Половина ширины Slam.
 @onready var _half_width := collision.shape.get_rect().size.x * 0.5
@@ -218,3 +219,22 @@ func _init_default_borders(screen: Rect2) -> void:
 		else:
 			_first_point = Vector2(screen.position.y + _half_width, position.y)
 			_second_point = Vector2(screen.end.y - _half_width, position.y)
+
+
+func _on_wall_hit() -> void:
+	var moving_positive := reverse_order == _is_moving_back
+	var impact_animation: StringName
+	if direction == Orientation.HORIZONTAL:
+		impact_animation = &"hit_right" if moving_positive else &"hit_left"
+		sprite.offset = Vector2(3.0 if moving_positive else -3.0, 0.0)
+	else:
+		impact_animation = &"hit_down" if moving_positive else &"hit_up"
+		sprite.offset = Vector2(0.0, 2.0 if moving_positive else -2.0)
+
+	sprite.play(impact_animation, 1.0 / music_director.seconds_per_beat())
+	sprite.set_frame_and_progress(0, 0.0)
+
+
+func _on_impact_finished() -> void:
+	sprite.animation = &"flight"
+	sprite.offset = Vector2.ZERO
