@@ -1,14 +1,12 @@
 [gd_scene format=3 uid="uid://cvp6g6h0jx0co"]
 
 [ext_resource type="Script" uid="uid://c8etqnw0qvg17" path="res://game/tower/triangle/triangle.gd" id="1_script"]
-[ext_resource type="Resource" uid="uid://dy41qqansf5i3" path="res://game/tower/triangle/track.tres" id="2_track"]
 [ext_resource type="SpriteFrames" uid="uid://dg6srh3x4pdyq" path="res://game/tower/triangle/sprite_frames.tres" id="3_frames"]
 [ext_resource type="AudioStream" uid="uid://crlbu1bhtiupm" path="res://resource/sound/synth1.wav" id="4_sound"]
 [ext_resource type="Material" path="res://game/tower/triangle/alpha_cutoff.tres" id="5_material"]
 
 [node name="Triangle" type="Node2D" unique_id=158051051]
 script = ExtResource("1_script")
-track = ExtResource("2_track")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=547034863]
 texture_filter = 4
