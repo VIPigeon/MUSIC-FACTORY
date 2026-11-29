@@ -51,6 +51,10 @@ func _init(world: Node2D, gui: Control) -> void:
 func tick(delta: float) -> void:
 	music_director.tick(delta)
 
+	#if player != null:
+		#var margin := player.wall_shape.size / 2 + Vector2(2, 2) # Толщина рамки HUD — 2 пикселя.
+		#player.position = player.position.clamp(margin, hud	.size - margin)
+
 
 func create_base_game() -> void:
 	if _level_number > 0:

@@ -34,6 +34,6 @@ func _open() -> void:
 
 
 func _on_exit_area_entered(area: Area2D) -> void:
-	if not _has_exited and area is Player:
+	if not _has_exited and area.get_parent() is Player:
 		_has_exited = true
 		exited.emit()

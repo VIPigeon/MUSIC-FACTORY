@@ -115,7 +115,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	var player := area as Player
+	var player := area.get_parent() as Player
 	if player != null:
 		player.take_damage(1)
 		return

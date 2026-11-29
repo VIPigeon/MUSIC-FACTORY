@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://q4gsoviab04g"]
 
 [ext_resource type="Shader" uid="uid://2a2idpdjf08j" path="res://game/tower/triangle/alpha_cutoff.gdshader" id="1_shader"]
 

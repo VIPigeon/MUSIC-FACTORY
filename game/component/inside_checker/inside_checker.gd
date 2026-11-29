@@ -15,12 +15,12 @@ func is_something_inside() -> bool:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	if player_only and not area is Player:
+	if player_only and not area.get_parent() is Player:
 		return
 	count_inside += 1
 
 
 func _on_area_exited(area: Area2D) -> void:
-	if player_only and not area is Player:
+	if player_only and not area.get_parent() is Player:
 		return
 	count_inside -= 1
