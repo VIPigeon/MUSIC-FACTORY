@@ -81,6 +81,7 @@ func _cache_tile_layers(base_node: Node2D) -> void:
 	if SPAWN_CONFIG != null:
 		_spawn_layer = _tile_layers.get(SPAWN_CONFIG.spawn_layer_name)
 		_wall_layer = _tile_layers.get(SPAWN_CONFIG.wall_layer_name)
+		_wall_layer.add_to_group("Wall", true)
 
 
 func _import_exit_door(root_node: LevelRoot) -> void:
