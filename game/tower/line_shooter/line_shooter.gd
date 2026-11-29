@@ -1,6 +1,11 @@
 class_name LineShooter extends BaseTower
 
-enum Direction { RIGHT, LEFT, DOWN, UP }
+enum Direction {
+	RIGHT,
+	LEFT,
+	DOWN,
+	UP,
+}
 
 const VECTOR_BY_DIRECTION := {
 	Direction.RIGHT: Vector2.RIGHT,
@@ -9,8 +14,17 @@ const VECTOR_BY_DIRECTION := {
 	Direction.UP: Vector2.UP,
 }
 
+const ANIMATION_SUFFIX_BY_DIRECTION := {
+	Direction.RIGHT: "_right",
+	# отдельной анимации влево нет, отражаем правую
+	Direction.LEFT: "_right",
+	Direction.DOWN: "_down",
+	Direction.UP: "_up",
+}
+
 const INACTIVE_COLOR := Color(0.6, 0.6, 0.6)
 const SALE_DIRECTION_META := &"line_shooter_direction"
+const SHOT_OFFSET_DISTANCE := 9.0
 
 @export var direction := Direction.RIGHT
 
@@ -23,14 +37,15 @@ func _ready() -> void:
 		func():
 			play_animation(sprite, direction, "idle"),
 	)
-	player = $AudioStreamPlayer2D
 
 
 func shoot() -> void:
 	play_animation(sprite, direction, "shoot")
-	super._shoot(VECTOR_BY_DIRECTION[direction])
+	var shot_direction: Vector2 = VECTOR_BY_DIRECTION[direction]
+	super._shoot(shot_direction, shot_direction * SHOT_OFFSET_DISTANCE)
 
 
+# NOTE насколько я понимаю, с новым TowerOnSale в этой функции нет смысла. Дима.
 ## готовит клавишу на продаже: случайное направление и затемненный спрайт.
 static func setup_on_sale(tower_on_sale: TowerOnSale) -> void:
 	# TODO пока направление случайное
@@ -47,7 +62,7 @@ func take_direction_from(tower_on_sale: TowerOnSale) -> void:
 
 
 static func play_animation(sprite_: AnimatedSprite2D, direction_: Direction, action: String) -> void:
-	var horizontal := direction_ == Direction.RIGHT or direction_ == Direction.LEFT
 	sprite_.flip_h = direction_ == Direction.LEFT
-	sprite_.flip_v = direction_ == Direction.UP
-	sprite_.play(action + ("_horizontal" if horizontal else "_vertical"))
+	sprite_.play(action + ANIMATION_SUFFIX_BY_DIRECTION[direction_])
+	# play() той же анимации не перезапускает ее, а выстрел должен начинаться сначала
+	sprite_.frame = 0

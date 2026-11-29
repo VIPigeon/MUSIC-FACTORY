@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://cxfxap3typck8"]
+
+[ext_resource type="PackedScene" uid="uid://tctg5wok8uaa" path="res://test/test_level_spawner/test.tmx" id="1_qb2g2"]
+[ext_resource type="Script" uid="uid://cjj0lu4ef45iv" path="res://test/test_slam_dude/test_setup_slam.gd" id="2_86ka1"]
+[ext_resource type="PackedScene" uid="uid://tu26rc6ylv07" path="res://game/slam_enemy/slam_enemy.tscn" id="2_wbwlt"]
+
+[node name="test" unique_id=746581006 node_paths=PackedStringArray("tile_layers") instance=ExtResource("1_qb2g2")]
+tile_layers = {
+"color": NodePath("color"),
+"decor": NodePath("decor"),
+"spawn": NodePath("spawn"),
+"walls": NodePath("walls")
+}
+
+[node name="walls" parent="." index="1" unique_id=1600587991 groups=["Wall"]]
+
+[node name="Node2D" type="Node2D" parent="." index="7" unique_id=1362191263]
+script = ExtResource("2_86ka1")
+
+[node name="SlamEnemy" parent="Node2D" index="0" unique_id=1104810862 instance=ExtResource("2_wbwlt")]
+position = Vector2(192, 176)
+direction = 1
+reverse_order = true

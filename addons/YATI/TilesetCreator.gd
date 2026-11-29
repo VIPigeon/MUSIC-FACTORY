@@ -179,15 +179,15 @@ func create_or_append(tile_set: Dictionary):
 		_current_shader_material = ShaderMaterial.new()
 		var shad: Shader = Shader.new()
 		shad.set_code("shader_type canvas_item;\n" +
-		              "const vec3 transparent = vec3(" + r_str + ", " + g_str + ", " + b_str + ");\n\n" +
-                      "void fragment() {\n" +
-        	            "\tvec4 col = texture(TEXTURE, UV);\n" +
-        	            "\tif (col.r >= transparent.r && col.r <= (transparent.r + 0.01) &&\n" +
-        	            "\t    col.g >= transparent.g && col.g <= (transparent.g + 0.01) &&\n" +
-        	            "\t\tcol.b >= transparent.b && col.b <= (transparent.b + 0.01))\n" +
-        	                "\t\tcol.a=0.0;\n" +
-        	            "\tCOLOR=col;\n" +
-        	          "}")
+					  "const vec3 transparent = vec3(" + r_str + ", " + g_str + ", " + b_str + ");\n\n" +
+					  "void fragment() {\n" +
+						"\tvec4 col = texture(TEXTURE, UV);\n" +
+						"\tif (col.r >= transparent.r && col.r <= (transparent.r + 0.01) &&\n" +
+						"\t    col.g >= transparent.g && col.g <= (transparent.g + 0.01) &&\n" +
+						"\t\tcol.b >= transparent.b && col.b <= (transparent.b + 0.01))\n" +
+							"\t\tcol.a=0.0;\n" +
+						"\tCOLOR=col;\n" +
+					  "}")
 		_current_shader_material.set_shader(shad)
 	else:
 		_has_transparent_color = false

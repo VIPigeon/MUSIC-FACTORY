@@ -1,144 +1,157 @@
 class_name Gameplay
 
-enum State {
-	PREPARING,
-	RUNNING,
-	ENDGAME,
-}
-
 signal victory
 signal loss
 
+const LEVEL_PATH := "res://game/levels/factory_%d.tmx"
+const TRACKS: Array[TowerTrack] = [
+	preload("res://resource/tracks/calimba1.tres"),
+	preload("res://resource/tracks/calimba2.tres"),
+	preload("res://resource/tracks/calimba3.tres"),
+	preload("res://resource/tracks/calimba4.tres"),
+	preload("res://resource/tracks/hat.tres"),
+	preload("res://resource/tracks/kick.tres"),
+	preload("res://resource/tracks/metal.tres"),
+	preload("res://resource/tracks/wood.tres"),
+]
+const HUD_SCENE := preload("res://game/ui/hud/hud.tscn")
+const SLAM_ENEMY_SCENE := preload("res://game/slam_enemy/slam_enemy.tscn")
+
 var world_node: Node2D
 var gui_node: Control
-
-var tower_controller: TowerController
-var bullet_controller: BulletController
-var music_director: MusicDirector
-var player: Player
 var player_bank: Bank
-var hud: HUD
+var music_director: MusicDirector
+var health: Health
+var game_rect: Rect2
 
-var state: State
-var survival_time: float
-var track_config: Array[MusicConfig]
+var _level_number := 0
+var _current_level: LevelRoot
+var _tower_controllers: Array[TowerController]
+var _sound_players: Dictionary[AudioStream, AudioStreamPlayer]
+var _hud: HUD
 
-var hud_scene := preload("uid://b20kj0ig0pnw4")
-var player_scene := preload("uid://kcxl4qh3oikg")
 
-
-func _init(world_node_: Node2D, gui_node_: Control) -> void:
-	self.world_node = world_node_
-	self.gui_node = gui_node_
-	self.player_bank = Bank.new(Config.starting_money)
+func _init(world: Node2D, gui: Control) -> void:
+	world_node = world
+	gui_node = gui
+	player_bank = Bank.new(Config.starting_money)
+	game_rect = Rect2(
+		Vector2.ZERO,
+		Vector2(
+			ProjectSettings.get_setting("display/window/size/viewport_width"),
+			ProjectSettings.get_setting("display/window/size/viewport_height"),
+		),
+	)
+	health = Health.new(Config.player_health)
+	health.dead.connect(loss.emit)
+	music_director = MusicDirector.new()
+	music_director.beat.connect(_on_beat)
 
 
 func tick(delta: float) -> void:
 	music_director.tick(delta)
 
-	if player != null:
-		var margin := player.wall_shape.size / 2 + Vector2(2, 2) # Толщина рамки HUD — 2 пикселя.
-		player.position = player.position.clamp(margin, hud.size - margin)
-
-	if state == State.ENDGAME:
-		survival_time -= delta
-		hud.show_survival_time_left(survival_time)
-		if survival_time <= 0:
-			victory.emit()
+	#if player != null:
+		#var margin := player.wall_shape.size / 2 + Vector2(2, 2) # Толщина рамки HUD — 2 пикселя.
+		#player.position = player.position.clamp(margin, hud	.size - margin)
 
 
 func create_base_game() -> void:
-	if state != State.PREPARING:
+	if _level_number > 0:
 		return
-	state = State.RUNNING
-
-	var costs: Array[int] = [10, 10, 30, 30, 60, 60, 60, 120]
-	track_config = [
-		MusicConfig.new(preload("res://resource/sound/drum1.wav"), 16),
-		MusicConfig.new(preload("res://resource/sound/drum2.wav"), 16),
-		MusicConfig.new(preload("res://resource/sound/drum3.wav"), 8),
-		MusicConfig.new(preload("res://resource/sound/drum4.wav"), 8),
-		MusicConfig.new(preload("res://resource/sound/synth1.wav"), 32),
-		MusicConfig.new(preload("res://resource/sound/synth2.wav"), 16),
-		MusicConfig.new(preload("res://resource/sound/synth3.wav"), 2),
-		MusicConfig.new(preload("res://resource/sound/synth4.wav"), 4),
-	]
-
-	generate_starting_field(costs, track_config)
-
-
-func generate_starting_field(costs: Array[int], music_config_: Array[MusicConfig]) -> void:
-	var pad := 8
-
-	var window_size := Vector2(
-		ProjectSettings.get_setting("display/window/size/viewport_width"),
-		ProjectSettings.get_setting("display/window/size/viewport_height"),
-	)
-	var field_rect := Rect2(Vector2(pad, pad), Vector2(window_size) - 2 * Vector2(pad, pad))
-
-	var player_position = random_position_in_rect(field_rect)
-	player = player_scene.instantiate()
-	player.position = player_position
-	player.health.dead.connect(loss.emit)
-	world_node.add_child(player)
-
-	hud = hud_scene.instantiate()
-	hud.heart_bar.health = player.health
-	gui_node.add_child(hud)
-	hud.currency.show_currency(player_bank.money.value)
-	player_bank.money.changed.connect(
-		func(money: int):
-			hud.currency.show_currency(money),
-	)
-
-	bullet_controller = BulletController.new(world_node)
-	tower_controller = TowerController.new(world_node, player_bank, player, bullet_controller)
-	tower_controller.tower_bought.connect(on_tower_bought)
-	music_director = MusicDirector.new()
-	music_director.beat.connect(_on_beat)
-
-	var last: TowerOnSale
-	for i in range(len(costs)):
-		var tower_position = random_position_in_rect(field_rect)
-		while tower_position.distance_to(player.position) < 10.0:
-			tower_position = random_position_in_rect(field_rect)
-		var kind: Tower.Kind = Tower.Kind.values().pick_random()
-		last = tower_controller.create_tower_on_sale(
-			kind,
-			tower_position,
-			costs[i],
-			music_config_[i],
-		)
-	tower_controller.on_tower_bought(last)
-
-
-func random_position_in_rect(rect: Rect2) -> Vector2:
-	return Vector2(
-		randf_range(rect.position.x, rect.position.x + rect.size.x),
-		randf_range(rect.position.y, rect.position.y + rect.size.y),
-	)
-
-
-func start_endgame() -> void:
-	hud.start_survival_timer()
-	state = State.ENDGAME
-	survival_time = Config.endgame_survival_time
+	_load_level(1)
+	if _current_level == null:
+		return
+	_hud = HUD_SCENE.instantiate()
+	_hud.heart_bar.health = health
+	gui_node.add_child(_hud)
+	_hud.currency.show_currency(player_bank.money.value)
+	player_bank.money.changed.connect(_hud.currency.show_currency)
 
 
 func create_speed_up() -> void:
-	if state != State.PREPARING:
-		return
-	# А тут ничего не поменялось! TODO
 	create_base_game()
 
 
-func on_tower_bought() -> void:
-	if len(tower_controller.towers) == len(track_config):
-		start_endgame()
+func _load_level(number: int) -> void:
+	var path: String = LEVEL_PATH % number
+	var scene := load(path) as PackedScene
+	if scene == null:
+		push_error("Не удалось загрузить карту %s." % path)
+		return
+	var instance := scene.instantiate()
+	var level := instance as LevelRoot
+	if level == null or level.player == null or level.exit_door == null:
+		push_error("В карте %s отсутствует LevelRoot, игрок или дверь выхода." % path)
+		if instance != null:
+			instance.free()
+		return
+
+	if _current_level != null:
+		_current_level.player.process_mode = Node.PROCESS_MODE_DISABLED
+		_current_level.hide()
+		# разводим физические объекты фабрик по разным участкам мира
+		# альтернатива — переносить пройденные фабрики в SubViewport с отдельным World2D
+		_current_level.position.x = -10000.0 * _level_number
+
+	level.player.health = health
+	level.exit_door.exited.connect(_on_exit, CONNECT_DEFERRED)
+	var controller := TowerController.new(level, player_bank)
+	var track_index := 0
+	for child in level.towers_on_sale_container.get_children():
+		var shop := child as TowerOnSale
+		if shop == null or shop.get_tower() == null:
+			continue
+		var track := TRACKS[track_index % TRACKS.size()]
+		_prepare_sound_players(track)
+		if Config.dev_mode:
+			shop.cost = 0
+		elif shop.cost < 0:
+			var cell := level.spawn_layer.local_to_map(shop.position)
+			var tile := level.spawn_layer.get_cell_tile_data(cell)
+			shop.cost = maxi(0, int(tile.get_meta("cost", 10))) if tile != null else 10
+		controller.register_tower(shop, track)
+		track_index += 1
+	controller.register_purchase(level.exit_door.get_node("Shop"))
+	_tower_controllers.append(controller)
+	_level_number = number
+	_current_level = level
+	world_node.add_child(level)
+
+	var player := level.player
+	# фу.. 🦍
+	var slam_enemy := SLAM_ENEMY_SCENE.instantiate() as SlamEnemy
+	var lane_y := game_rect.size.y * (0.75 if player.position.y < game_rect.size.y * 0.5 else 0.25)
+	slam_enemy.position = Vector2(game_rect.position.x + 8.0, lane_y)
+	level.add_child(slam_enemy)
+	slam_enemy.setup(music_director, game_rect)
+
+func _on_exit() -> void:
+	var next := _level_number + 1
+	if not ResourceLoader.exists(LEVEL_PATH % next, "PackedScene"):
+		for sound_player in _sound_players.values():
+			sound_player.stop()
+		victory.emit()
+		return
+	_load_level(next)
+
+
+func _prepare_sound_players(track: TowerTrack) -> void:
+	for sound in track.sounds:
+		if _sound_players.has(sound):
+			continue
+		var audio_player := AudioStreamPlayer.new()
+		audio_player.stream = sound
+		audio_player.max_polyphony = 8
+		world_node.add_child(audio_player)
+		_sound_players[sound] = audio_player
 
 
 func _on_beat(_tact: int, beat: int) -> void:
-	for tower in tower_controller.towers: 
-		var tact := tower.track.tacts[0]
-		if tact[beat] != '0':
-			tower.shoot()
+	for controller in _tower_controllers:
+		for tower in controller.towers:
+			var track := tower.track
+			var sound_index := track.tacts[beat % track.tacts.size()]
+			if sound_index > 0:
+				tower.shoot()
+				_sound_players[track.sounds[sound_index - 1]].play()
