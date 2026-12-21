@@ -11,6 +11,7 @@ data = PackedByteArray("cW9hZgAAFRYBAKxEFAAIGAAAAAAAAAAAAAAAAOAAQAD2t2p9wg3vvu9R
 format = 3
 
 [node name="SlamEnemy" type="Area2D" unique_id=1104810862]
+collision_layer = 32
 script = ExtResource("1_t5ai4")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1776170243]
