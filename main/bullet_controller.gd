@@ -11,8 +11,8 @@ func _init(world_node: Node2D) -> void:
 	world_node.add_child(bullet_parent)
 
 
-func spawn_bullet(position: Vector2, direction: Vector2) -> void:
-	var bullet := bullet_scene.instantiate()
+func spawn_bullet(position: Vector2, direction: Vector2) -> Bullet:
+	var bullet := bullet_scene.instantiate() as Bullet
 	bullet.position = position
 	bullet.direction = direction
 	bullet.area_entered.connect(
@@ -21,6 +21,7 @@ func spawn_bullet(position: Vector2, direction: Vector2) -> void:
 			bullet.queue_free(),
 	)
 	bullet_parent.add_child(bullet)
+	return bullet
 
 
 func _on_bullet_area_entered(area: Area2D) -> void:

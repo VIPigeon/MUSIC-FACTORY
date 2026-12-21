@@ -2,7 +2,17 @@
 
 [ext_resource type="PackedScene" uid="uid://kcxl4qh3oikg" path="res://game/player/player.tscn" id="1_xwlqh"]
 [ext_resource type="Script" uid="uid://bbym4ruoyd2sm" path="res://game/level_root/tmx_post_processor/tmx_post_config.gd" id="2_wq0j0"]
+[ext_resource type="PackedScene" uid="uid://cebhlbd5lvb1u" path="res://game/tower/line_shooter/line_shooter.tscn" id="3_line"]
+[ext_resource type="PackedScene" uid="uid://cvp6g6h0jx0co" path="res://game/tower/triangle/triangle.tscn" id="4_triangle"]
+[ext_resource type="PackedScene" uid="uid://cddl2vlq7y4da" path="res://game/tower/player_shooter/player_shooter.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://c5rpryhtwlqdb" path="res://game/tower/radial_shooter/radial_shooter.tscn" id="6_radial"]
 
 [resource]
 script = ExtResource("2_wq0j0")
+spawn_map = Dictionary[String, PackedScene]({
+"line_shooter": ExtResource("3_line"),
+"player_shooter": ExtResource("5_player"),
+"radial_shooter": ExtResource("6_radial"),
+"triangle": ExtResource("4_triangle")
+})
 metadata/_custom_type_script = "uid://bbym4ruoyd2sm"

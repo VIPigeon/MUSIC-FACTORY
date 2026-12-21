@@ -24,12 +24,14 @@
  <tile id="9">
   <properties>
    <property name="direction" value="right"/>
+   <property name="line_shooter" type="bool" value="true"/>
    <property name="tower" type="bool" value="false"/>
   </properties>
  </tile>
  <tile id="10">
   <properties>
    <property name="direction" value="down"/>
+   <property name="line_shooter" type="bool" value="true"/>
    <property name="tower" type="bool" value="false"/>
   </properties>
  </tile>
@@ -99,12 +101,14 @@
  <tile id="41">
   <properties>
    <property name="direction" value="up"/>
+   <property name="line_shooter" type="bool" value="true"/>
    <property name="tower" type="bool" value="false"/>
   </properties>
  </tile>
  <tile id="42">
   <properties>
    <property name="direction" value="left"/>
+   <property name="line_shooter" type="bool" value="true"/>
    <property name="tower" type="bool" value="false"/>
   </properties>
  </tile>
@@ -185,6 +189,7 @@
  <tile id="76">
   <properties>
    <property name="direction" value="right"/>
+   <property name="player_shooter" type="bool" value="true"/>
    <property name="tower5" type="bool" value="false"/>
   </properties>
  </tile>
@@ -197,6 +202,7 @@
  <tile id="78">
   <properties>
    <property name="direction" value="right"/>
+   <property name="radial_shooter" type="bool" value="true"/>
    <property name="tower6" type="bool" value="false"/>
   </properties>
  </tile>
@@ -355,6 +361,14 @@
   <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="1" width="16" height="15"/>
   </objectgroup>
+ </tile>
+ <tile id="169">
+  <properties>
+   <property name="triangle" type="bool" value="true"/>
+   <property name="direction" value="down"/>
+   <property name="cost" type="int" value="10"/>
+   <property name="shooters" type="list"/>
+  </properties>
  </tile>
  <tile id="192">
   <objectgroup draworder="index" id="2">

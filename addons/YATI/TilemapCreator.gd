@@ -787,6 +787,7 @@ func convert_metadata_to_obj_properties(td: TileData, obj: Dictionary) -> void:
 		var prop_dict = {}
 		prop_dict["name"] = meta_name
 		var prop_type = {
+			TYPE_ARRAY: "list",
 			TYPE_BOOL: "bool",
 			TYPE_INT: "int",
 			TYPE_STRING: "string",
@@ -806,8 +807,9 @@ func convert_metadata_to_obj_properties(td: TileData, obj: Dictionary) -> void:
 			for prop in obj["properties"]:
 				if prop["name"].to_lower() == meta_name.to_lower():
 					found = true
-				if not found:
-					obj["properties"].append(prop_dict)
+					break
+			if not found:
+				obj["properties"].append(prop_dict)
 		else:
 			obj["properties"] = [prop_dict]
 
@@ -1809,6 +1811,9 @@ func get_object_polygon(obj_id: int):
 
 func handle_list_property(current_array: Array, current_value: Array):
 	for item in current_value:
+		if not item is Dictionary:
+			current_array.append(item)
+			continue
 		var item_type: String = item.get("type", "string")
 		var item_val = item["value"]
 		if item_type == "list":
