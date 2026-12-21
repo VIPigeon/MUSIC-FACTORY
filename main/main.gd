@@ -41,7 +41,9 @@ func _ready() -> void:
 	gui_node.add_child(start_screen)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	# _process больше под визуал и UI, так что геймплейную обработку лучше
+	# в _physics_process для стабильности.
 	if current_gameplay != null:
 		current_gameplay.tick(delta)
 
