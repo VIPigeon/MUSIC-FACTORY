@@ -1,12 +1,9 @@
 extends Control
 
-signal base_game_started
-signal speed_up_started
+signal game_requested
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		if event.keycode == Key.KEY_Z:
-			base_game_started.emit()
-		elif event.keycode == Key.KEY_X:
-			speed_up_started.emit()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_Z or event.keycode == KEY_Z:
+			game_requested.emit()

@@ -5,6 +5,12 @@ class_name LevelRoot extends Node2D
 ## и предоставляет utility функции для работы с уровнем в run-time.
 
 
+## Короче, когда мы спавним уровень, физика типа стен не подгрузиться до следующего кадра.
+## Так что например для физичных врагов надо подождать этот самый кадр и только потом делать
+## всякие расчеты со стенами при подготовке.
+signal physics_ready
+
+
 ## Информация о тайле, полученном из конкретного слоя.
 class TileInfo extends RefCounted:
 	## Слой, из которого получен тайл.
@@ -84,6 +90,10 @@ func _ready() -> void:
 		else:
 			_active_towers[tower] = true # добавить в сет
 	_update_exit_progress()
+
+	wall_layer.update_internals()
+	await get_tree().physics_frame
+	physics_ready.emit()
 
 
 func _update_exit_progress() -> void:

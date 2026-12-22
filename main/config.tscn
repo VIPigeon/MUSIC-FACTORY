@@ -5,6 +5,7 @@
 [node name="Config" type="Node" unique_id=1449186836]
 script = ExtResource("1_x1050")
 player_speed = 60.0
+starting_money = 100
 bpm = 75.0
 godmode = true
 tower_buy_animation_min_delay = 0.05

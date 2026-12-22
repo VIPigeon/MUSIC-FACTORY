@@ -15,7 +15,7 @@ texture = ExtResource("2")
 hframes = 3
 
 [node name="ExitArea" type="Area2D" parent="." unique_id=957484945]
-position = Vector2(0, -10)
+position = Vector2(0, -6)
 collision_layer = 8
 monitorable = false
 
