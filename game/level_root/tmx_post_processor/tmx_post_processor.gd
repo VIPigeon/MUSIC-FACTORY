@@ -3,18 +3,19 @@ extends Node
 ##
 ## Добавляет на уровень из Tiled сцены из Godot: игрок, спавнеры башен и т.п.
 
-## Конфиг для работы с уровнем.
-const SPAWN_CONFIG: TmxPostConfig = preload(
-	"res://game/level_root/tmx_post_processor/tmx_post_config.tres"
-)
+const SPAWN_CONFIG_PATH := "res://game/level_root/tmx_post_processor/tmx_post_config.tres"
+
 
 ## Скрипт (класс) для корня уровня.
 const ROOT_LEVEL_SCRIPT: Script = preload("res://game/level_root/level_root.gd")
 
+const SLAM_ENEMY_SCENE := preload("res://game/slam_enemy/slam_enemy.tscn")
 const EXIT_DOOR_SCENE = preload("res://game/exit_door/exit_door.tscn")
 const TOWER_ON_SALE_SCENE = preload("res://game/tower/tower_on_sale/tower_on_sale.tscn")
 const TOWERS_ON_SALE_CONTAINER_NAME = "TowerOnSaleContainer"
 const TOWERS_CONTAINER_NAME = "TowersContainer"
+
+var _spawn_config: TmxPostConfig
 
 ## Тайловые слои по именам.
 var _tile_layers: Dictionary[String, TileMapLayer] = { }
@@ -33,16 +34,18 @@ var _wall_layer: TileMapLayer = null
 ## [br]
 ## [param base_node] - [Node2D] с корнем импортируемой .tmx сцены.
 func _post_process(base_node: Node2D) -> Node2D:
+	# Я переключал ветки и постоянно слетал импорт, поэтому заменил preload на это.
+	_spawn_config = ResourceLoader.load(SPAWN_CONFIG_PATH, "Resource", ResourceLoader.CACHE_MODE_IGNORE) as TmxPostConfig
 	_cache_tile_layers(base_node)
 
-	if SPAWN_CONFIG == null:
+	if _spawn_config == null:
 		Log.err("Отсутствует конфигурация для спавна объектов, пропускаю пост-обработку сцены")
 		return
 
 	if not _spawn_layer:
 		Log.err(
 			"Слой для спавна '%s' не обнаружен, пропускаю пост-обработку сцены"
-			% SPAWN_CONFIG.spawn_layer_name
+			% _spawn_config.spawn_layer_name
 		)
 		return
 
@@ -79,9 +82,9 @@ func _cache_tile_layers(base_node: Node2D) -> void:
 			_tile_layers[child.name] = child
 			_ordered_layers.append(child)
 
-	if SPAWN_CONFIG != null:
-		_spawn_layer = _tile_layers.get(SPAWN_CONFIG.spawn_layer_name)
-		_wall_layer = _tile_layers.get(SPAWN_CONFIG.wall_layer_name)
+	if _spawn_config != null:
+		_spawn_layer = _tile_layers.get(_spawn_config.spawn_layer_name)
+		_wall_layer = _tile_layers.get(_spawn_config.wall_layer_name)
 		_wall_layer.add_to_group("Wall", true)
 
 
@@ -110,8 +113,8 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 	Log.debug("Обработка ячейки %s из слоя %s" % [cell, layer.name])
 
 	# Игрок
-	if layer.get_cell_tile_data(cell).has_meta(SPAWN_CONFIG.player_tag):
-		var player: Player = SPAWN_CONFIG.player_scene.instantiate()
+	if layer.get_cell_tile_data(cell).has_meta(_spawn_config.player_tag):
+		var player: Player = _spawn_config.player_scene.instantiate()
 		player.position = layer.map_to_local(cell)
 		root_node.add_child(player, true)
 		player.owner = root_node
@@ -119,9 +122,20 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 		Log.info("Игрок %s добавлен в позицию %s" % [player.name, player.position])
 		return
 
+	var tile := layer.get_cell_tile_data(cell)
+	if tile.get_meta("slam_enemy", false):
+		var axis := _get_tower_direction(tile, cell)
+		var slam := SLAM_ENEMY_SCENE.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as SlamEnemy
+		slam.position = root_node.to_local(layer.to_global(layer.map_to_local(cell)))
+		slam.direction = VERTICAL if axis.y != 0 else HORIZONTAL
+		slam.reverse_order = axis == Vector2.LEFT or axis == Vector2.UP
+		root_node.add_child(slam, true)
+		slam.owner = root_node
+		return
+
 	# Всё остальное
 	var cnt: int = 0
-	var spawn_map: Dictionary[String, PackedScene] = SPAWN_CONFIG.spawn_map
+	var spawn_map: Dictionary[String, PackedScene] = _spawn_config.spawn_map
 	for key: String in spawn_map.keys():
 		if not layer.get_cell_tile_data(cell).get_meta(key, false):
 			continue
@@ -163,11 +177,13 @@ func _import_tower_objects(level: LevelRoot) -> void:
 			continue
 		var center := level.to_local(sprite.to_global(sprite.get_rect().get_center()))
 		var cell := _spawn_layer.local_to_map(center)
-		for key in SPAWN_CONFIG.spawn_map:
+		var matched := false
+		for key in _spawn_config.spawn_map:
 			if not sprite.get_meta(key, false):
 				continue
+			matched = true
 			var shop := _create_tower_on_sale(
-				level, SPAWN_CONFIG.spawn_map[key], center, _get_tower_direction(sprite, cell)
+				level, _spawn_config.spawn_map[key], center, _get_tower_direction(sprite, cell)
 			)
 			shop.cost = maxi(0, int(sprite.get_meta("cost", 10)))
 			if sprite.has_meta("id"):
@@ -179,6 +195,8 @@ func _import_tower_objects(level: LevelRoot) -> void:
 				else:
 					Log.warn("Свойство shooters у %s должно быть списком объектов" % sprite.name)
 			break
+		if not matched:
+			push_warning("Объект %s из слоя towers не найден в spawn_map" % sprite.name)
 
 	# Стрелок может идти в файле после треугольника
 	for triangle in shooters:
@@ -194,10 +212,10 @@ func _import_tower_objects(level: LevelRoot) -> void:
 
 
 func _get_tower_direction(tile_data: Object, cell: Vector2i) -> Vector2:
-	if not tile_data.has_meta(SPAWN_CONFIG.direction_key):
+	if not tile_data.has_meta(_spawn_config.direction_key):
 		Log.warn(
 			"У тайла в позиции %s не найден ключ направления '%s'"
-			% [cell, SPAWN_CONFIG.direction_key]
+			% [cell, _spawn_config.direction_key]
 		)
 		return Vector2.DOWN # дефолтное значение
 
@@ -207,7 +225,7 @@ func _get_tower_direction(tile_data: Object, cell: Vector2i) -> Vector2:
 		"down": Vector2.DOWN,
 		"left": Vector2.LEFT,
 	}
-	var direction_str: String = tile_data.get_meta(SPAWN_CONFIG.direction_key)
+	var direction_str: String = tile_data.get_meta(_spawn_config.direction_key)
 	direction_str = direction_str.to_lower()
 
 	if not map_direction.has(direction_str):

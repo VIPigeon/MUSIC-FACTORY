@@ -16,7 +16,6 @@ const TRACKS: Array[TowerTrack] = [
 	preload("res://resource/tracks/wood.tres"),
 ]
 const HUD_SCENE := preload("res://game/ui/hud/hud.tscn")
-const SLAM_ENEMY_SCENE := preload("res://game/slam_enemy/slam_enemy.tscn")
 
 var world_node: Node2D
 var gui_node: Control
@@ -117,6 +116,9 @@ func _load_level(number: int) -> void:
 	_tower_controllers.append(controller)
 	_level_number = number
 	_current_level = level
+	for child in level.get_children():
+		if child is SlamEnemy:
+			level.physics_ready.connect(child.setup.bind(music_director, game_rect), CONNECT_ONE_SHOT)
 	world_node.add_child(level)
 
 
@@ -142,6 +144,7 @@ func _prepare_sound_players(track: TowerTrack) -> void:
 
 
 func _on_beat(_tact: int, beat: int) -> void:
+	var sounds_to_play: Dictionary[AudioStream, bool] = {}
 	for controller in _tower_controllers:
 		for tower in controller.towers:
 			if tower is Triangle and not tower.hit_pending:
@@ -149,4 +152,7 @@ func _on_beat(_tact: int, beat: int) -> void:
 			var sound := tower.track.sound_at(beat)
 			if sound != null:
 				tower.shoot()
-				_sound_players[sound].play()
+				sounds_to_play[sound] = true
+
+	for sound in sounds_to_play:
+		_sound_players[sound].play()

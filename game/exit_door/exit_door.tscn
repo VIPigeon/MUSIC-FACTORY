@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://deikrp0xtp5sx" path="res://game/tower/tower_on_sale/tower_on_sale.tscn" id="3"]
 
 [sub_resource type="RectangleShape2D" id="Exit"]
-size = Vector2(16, 6)
+size = Vector2(16, 10)
 
 [node name="ExitDoor" type="Node2D" unique_id=855396533]
 script = ExtResource("1")
@@ -20,6 +20,7 @@ collision_layer = 8
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea" unique_id=128200222]
+position = Vector2(0, 2)
 shape = SubResource("Exit")
 disabled = true
 
