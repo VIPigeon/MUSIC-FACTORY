@@ -83,6 +83,9 @@ func _on_area_entered(area: Area2D) -> void:
 
 
 func _on_wall_hit() -> void:
+	if is_visible_in_tree():
+		sound.play()
+
 	var moving_positive := reverse_order == _is_moving_back
 	var impact_animation: StringName
 	if direction == Orientation.HORIZONTAL:

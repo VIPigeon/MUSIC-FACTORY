@@ -42,9 +42,7 @@ text = "You restored the music factory!
 
 Your neighbours are happy!
 
-They thank you for bringing the music factory back.
-
-your time: 1000000 seconds"
+They thank you for bringing the music factory back."
 autowrap_mode = 2
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer" unique_id=156021267]

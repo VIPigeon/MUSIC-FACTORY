@@ -26,7 +26,11 @@ const INACTIVE_COLOR := Color(0.6, 0.6, 0.6)
 const SALE_DIRECTION_META := &"line_shooter_direction"
 const SHOT_OFFSET_DISTANCE := 9.0
 
-@export var direction := Direction.RIGHT
+@export var direction := Direction.RIGHT:
+	set(value):
+		direction = value
+		if is_node_ready():
+			play_animation(sprite, direction, "idle")
 
 @onready var sprite := $AnimatedSprite2D
 
