@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/factory_1.tmx-9193f2b78c2ee60fd0b84d69c6358b9
 
 use_default_filter=false
 add_class_as_metadata=false
-add_id_as_metadata=false
+add_id_as_metadata=true
 no_alternative_tiles=false
 map_wangset_to_terrain=false
 custom_data_prefix="data_"

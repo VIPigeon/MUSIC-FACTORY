@@ -1,7 +1,12 @@
 [gd_resource type="Resource" script_class="TowerTrack" format=3 uid="uid://dy41qqansf5i3"]
 
 [ext_resource type="Script" uid="uid://bm10rb81c2auf" path="res://main/tower_track.gd" id="1_track"]
+[ext_resource type="AudioStream" uid="uid://boyakg3wttmd" path="res://resource/sound/marble_factory_single/TRIANGLE_01_Chord_01.wav" id="2_chord"]
+[ext_resource type="AudioStream" uid="uid://cgkib6oeg75hm" path="res://resource/sound/marble_factory_single/TRIANGLE_02_Chord_01.wav" id="3_chord"]
+[ext_resource type="AudioStream" uid="uid://ccircv7qtd8vh" path="res://resource/sound/marble_factory_single/TRIANGLE_03_Chord_01.wav" id="4_chord"]
+[ext_resource type="AudioStream" uid="uid://leg0nvrgobnd" path="res://resource/sound/marble_factory_single/TRIANGLE_04_Chord_01.wav" id="5_chord"]
 
 [resource]
 script = ExtResource("1_track")
-tacts = Array[String](["1000100010001000"])
+tacts = Array[int]([1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0])
+sounds = Array[AudioStream]([ExtResource("2_chord"), ExtResource("3_chord"), ExtResource("4_chord"), ExtResource("5_chord")])

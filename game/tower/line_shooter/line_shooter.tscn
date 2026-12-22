@@ -8,6 +8,4 @@ script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1171780104]
 sprite_frames = ExtResource("3_frames")
-animation = &"shoot_vertical"
-frame = 9
-frame_progress = 1.0
+animation = &"idle_right"

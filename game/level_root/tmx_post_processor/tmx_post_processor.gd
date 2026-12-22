@@ -58,6 +58,7 @@ func _post_process(base_node: Node2D) -> Node2D:
 	var used_cells: Array[Vector2i] = _spawn_layer.get_used_cells()
 	for cell in used_cells:
 		_process_spawn_cell(_spawn_layer, cell, root_node)
+	_import_tower_objects(root_node)
 
 	# вместо удаления тайлов, просто отключаю слой
 	# эти тайлы потом будут полезны для определения бывших тайлов со спавном
@@ -122,7 +123,7 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 	var cnt: int = 0
 	var spawn_map: Dictionary[String, PackedScene] = SPAWN_CONFIG.spawn_map
 	for key: String in spawn_map.keys():
-		if not layer.get_cell_tile_data(cell).has_meta(key):
+		if not layer.get_cell_tile_data(cell).get_meta(key, false):
 			continue
 		cnt += 1
 
@@ -133,7 +134,7 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 			)
 
 		var tower_on_sale_position: Vector2 = layer.map_to_local(cell)
-		var direction: Vector2 = _get_tile_direction(layer, cell)
+		var direction := _get_tower_direction(layer.get_cell_tile_data(cell), cell)
 		_create_tower_on_sale(root_node, tower_scene, tower_on_sale_position, direction)
 
 	if cnt == 0:
@@ -149,9 +150,50 @@ func _process_spawn_cell(layer: TileMapLayer, cell: Vector2i, root_node: LevelRo
 	Log.debug("Конец обработки ячейки %s из слоя %s" % [cell, layer.name])
 
 
-## Получить направление тайла.
-func _get_tile_direction(layer: TileMapLayer, cell: Vector2i) -> Vector2:
-	var tile_data: TileData = layer.get_cell_tile_data(cell)
+## YATI сохраняет ссылки на тайловые объекты в shooters как список их ID
+func _import_tower_objects(level: LevelRoot) -> void:
+	var layer := level.get_node_or_null("towers")
+	if layer == null:
+		return
+
+	var shops: Dictionary[String, TowerOnSale] = {}
+	var shooters: Dictionary[TowerOnSale, Array] = {}
+	for sprite in layer.get_children():
+		if not sprite is Sprite2D:
+			continue
+		var center := level.to_local(sprite.to_global(sprite.get_rect().get_center()))
+		var cell := _spawn_layer.local_to_map(center)
+		for key in SPAWN_CONFIG.spawn_map:
+			if not sprite.get_meta(key, false):
+				continue
+			var shop := _create_tower_on_sale(
+				level, SPAWN_CONFIG.spawn_map[key], center, _get_tower_direction(sprite, cell)
+			)
+			shop.cost = maxi(0, int(sprite.get_meta("cost", 10)))
+			if sprite.has_meta("id"):
+				shops[str(sprite.get_meta("id"))] = shop
+			if key == "triangle" and sprite.has_meta("shooters"):
+				var links: Variant = sprite.get_meta("shooters")
+				if links is Array:
+					shooters[shop] = links
+				else:
+					Log.warn("Свойство shooters у %s должно быть списком объектов" % sprite.name)
+			break
+
+	# Стрелок может идти в файле после треугольника
+	for triangle in shooters:
+		for id in shooters[triangle]:
+			var source: TowerOnSale = shops.get(str(id))
+			if source == null or source == triangle:
+				Log.warn("Проверьте ссылку shooters на объект %s и Add ID As Metadata" % id)
+			elif source.rhythm_target != null:
+				Log.warn("Стрелок %s уже связан с треугольником" % id)
+			else:
+				source.rhythm_target = triangle
+	layer.free()
+
+
+func _get_tower_direction(tile_data: Object, cell: Vector2i) -> Vector2:
 	if not tile_data.has_meta(SPAWN_CONFIG.direction_key):
 		Log.warn(
 			"У тайла в позиции %s не найден ключ направления '%s'"
@@ -208,7 +250,7 @@ func _create_tower_on_sale(
 	tower_scene: PackedScene,
 	tower_on_sale_position: Vector2,
 	direction: Vector2,
-) -> void:
+) -> TowerOnSale:
 	var tower_on_sale: TowerOnSale = TOWER_ON_SALE_SCENE.instantiate()
 	root_node.towers_on_sale_container.add_child(tower_on_sale, true)
 	tower_on_sale.position = tower_on_sale_position
@@ -219,3 +261,4 @@ func _create_tower_on_sale(
 	Log.info(
 		"Магазин башни %s добавлен в позицию %s" % [tower_on_sale.name, tower_on_sale.position]
 	)
+	return tower_on_sale

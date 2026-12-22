@@ -21,6 +21,3 @@ monitorable = false
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="SplitArea" unique_id=831702065]
 polygon = PackedVector2Array(0, -7, -8, 5, 8, 5)
-
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1959200642]
-volume_db = -5.0

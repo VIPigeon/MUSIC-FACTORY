@@ -31,6 +31,9 @@ signal spend_coins_request(coins: int)
 ## Конфигурация музыки башни.
 @export var tower_track: TowerTrack
 
+## Треугольник, в список shooters которого входит эта башня в Tiled
+@export var rhythm_target: TowerOnSale
+
 ## покупка без спавна башни, например для двери.
 @export var purchase_only := false
 @export var purchase_enabled := true

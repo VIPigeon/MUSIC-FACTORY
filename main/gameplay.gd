@@ -4,6 +4,7 @@ signal victory
 signal loss
 
 const LEVEL_PATH := "res://game/levels/factory_%d.tmx"
+const TRIANGLE_TRACK := preload("res://game/tower/triangle/track.tres")
 const TRACKS: Array[TowerTrack] = [
 	preload("res://resource/tracks/calimba1.tres"),
 	preload("res://resource/tracks/calimba2.tres"),
@@ -92,13 +93,18 @@ func _load_level(number: int) -> void:
 
 	level.player.health = health
 	level.exit_door.exited.connect(_on_exit, CONNECT_DEFERRED)
-	var controller := TowerController.new(level, player_bank)
+	var controller := TowerController.new(level, player_bank, music_director)
 	var track_index := 0
 	for child in level.towers_on_sale_container.get_children():
 		var shop := child as TowerOnSale
 		if shop == null or shop.get_tower() == null:
 			continue
-		var track := TRACKS[track_index % TRACKS.size()]
+		var track: TowerTrack
+		if shop.get_tower() is Triangle:
+			track = shop.tower_track if shop.tower_track != null else TRIANGLE_TRACK
+		else:
+			track = TRACKS[track_index % TRACKS.size()]
+			track_index += 1
 		_prepare_sound_players(track)
 		if Config.dev_mode:
 			shop.cost = 0
@@ -107,7 +113,6 @@ func _load_level(number: int) -> void:
 			var tile := level.spawn_layer.get_cell_tile_data(cell)
 			shop.cost = maxi(0, int(tile.get_meta("cost", 10))) if tile != null else 10
 		controller.register_tower(shop, track)
-		track_index += 1
 	controller.register_purchase(level.exit_door.get_node("Shop"))
 	_tower_controllers.append(controller)
 	_level_number = number
@@ -139,8 +144,9 @@ func _prepare_sound_players(track: TowerTrack) -> void:
 func _on_beat(_tact: int, beat: int) -> void:
 	for controller in _tower_controllers:
 		for tower in controller.towers:
-			var track := tower.track
-			var sound_index := track.tacts[beat % track.tacts.size()]
-			if sound_index > 0:
+			if tower is Triangle and not tower.hit_pending:
+				continue
+			var sound := tower.track.sound_at(beat)
+			if sound != null:
 				tower.shoot()
-				_sound_players[track.sounds[sound_index - 1]].play()
+				_sound_players[sound].play()
