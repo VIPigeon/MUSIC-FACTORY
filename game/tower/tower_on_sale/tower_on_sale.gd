@@ -157,7 +157,7 @@ func _exit_tree() -> void:
 	_tower = null
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not purchase_enabled:
 		return
 

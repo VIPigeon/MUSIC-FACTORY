@@ -7,7 +7,13 @@ class_name TrackEditor extends Control
 var track_line_scene := preload("uid://pdg8fsjjca83")
 
 var track_lines: Array[TrackEditorLine]
-var colors: Array[Color] = [Color.YELLOW, Color.LIME, Color.INDIAN_RED, Color.SKY_BLUE, Color.WEB_PURPLE]
+var colors: Array[Color] = [
+	Color.YELLOW,
+	Color.LIME,
+	Color.INDIAN_RED,
+	Color.SKY_BLUE,
+	Color.WEB_PURPLE,
+]
 
 var cur_track: Array[int]
 
@@ -29,7 +35,7 @@ func _ready() -> void:
 func _on_change() -> void:
 	var res: Array[int]
 	res.resize(beats_per_tact)
-	
+
 	var line_index := 0
 	for line in track_lines:
 		var total := 0
@@ -38,9 +44,9 @@ func _on_change() -> void:
 			if c == '1':
 				res[j] += 1 << line_index
 			j += 1
-			
+
 		line_index += 1
-		
+
 	cur_track = res
 
 
@@ -54,7 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			for val in cur_track:
 				as_string += str(val)
 			resource.tacts[0] = as_string
-			
+
 			var path := "res://resource/track/generated.tres"
 			ResourceSaver.save(resource, path)
 			print("Saved at ", path)
