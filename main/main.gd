@@ -26,8 +26,13 @@ func _start_game() -> void:
 	delete_current_scene()
 	current_gameplay = Gameplay.new(world_node, gui_node)
 	current_gameplay.victory.connect(on_victory)
-	current_gameplay.loss.connect(on_loss)
+	current_gameplay.loss.connect(_restart_after_death, CONNECT_ONE_SHOT)
 	current_gameplay.create_game()
+
+
+func _restart_after_death() -> void:
+	await get_tree().create_timer(1.0).timeout
+	_start_game()
 
 
 func _physics_process(delta: float) -> void:
@@ -43,11 +48,6 @@ func on_victory() -> void:
 	victory_screen.game_requested.connect(_start_game, CONNECT_ONE_SHOT)
 	gui_node.add_child(victory_screen)
 	current_gameplay = null
-
-
-func on_loss() -> void:
-	print("LOSER!")
-	pass
 
 
 func delete_current_scene() -> void:

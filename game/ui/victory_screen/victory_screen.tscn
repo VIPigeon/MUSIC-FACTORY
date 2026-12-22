@@ -2,7 +2,6 @@
 
 [ext_resource type="Theme" uid="uid://b2ukcd7owyrkd" path="res://game/ui/theme/theme.tres" id="1_mhkk7"]
 [ext_resource type="Script" uid="uid://37s1y8mnx83s" path="res://game/ui/victory_screen/victory_screen.gd" id="2_mhkk7"]
-[ext_resource type="FontFile" uid="uid://b2o6uu8ijrgb6" path="res://game/ui/theme/megamax.ttf" id="3_h4jx8"]
 
 [node name="VictoryScreen" type="Control" unique_id=960730296]
 layout_mode = 3
@@ -32,12 +31,11 @@ theme_override_constants/separation = 36
 
 [node name="Text" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1934654720]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9607843, 0.9098039, 0.81960785, 1)
-theme_override_colors/font_shadow_color = Color(0.4117647, 0.3882353, 0.34901962, 1)
+theme_override_colors/font_color = Color(0.90588236, 1, 0.93333334, 1)
+theme_override_colors/font_shadow_color = Color(0.15294118, 0.16078432, 0.27450982, 1)
 theme_override_constants/line_spacing = 6
 theme_override_constants/shadow_offset_x = 0
-theme_override_fonts/font = ExtResource("3_h4jx8")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 16
 text = "You restored the music factory!
 
 Your neighbours are happy!
@@ -53,8 +51,8 @@ size_flags_vertical = 8
 layout_mode = 2
 size_flags_vertical = 8
 theme = ExtResource("1_mhkk7")
-theme_override_colors/font_color = Color(0.9607843, 0.9098039, 0.81960785, 1)
-theme_override_colors/font_shadow_color = Color(0.4117647, 0.3882353, 0.34901962, 1)
+theme_override_colors/font_color = Color(0.90588236, 1, 0.93333334, 1)
+theme_override_colors/font_shadow_color = Color(0.15294118, 0.16078432, 0.27450982, 1)
 theme_override_constants/shadow_offset_x = 0
 text = "<Press Z to restart>"
 horizontal_alignment = 1

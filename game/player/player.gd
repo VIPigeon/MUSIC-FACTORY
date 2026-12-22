@@ -9,6 +9,17 @@ var health := Health.new(Config.player_health)
 var facing := "down"
 
 
+func _ready() -> void:
+	health.dead.connect(_on_death, CONNECT_ONE_SHOT)
+
+
+func _on_death() -> void:
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	sprite.pause()
+	modulate = Color.BLACK
+
+
 func _physics_process(_delta: float) -> void:
 	var vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
@@ -22,17 +33,14 @@ func _physics_process(_delta: float) -> void:
 	velocity = vector * Config.player_speed
 	move_and_slide()
 
-	if iframes.time_left > 0.0:
-		modulate = Color.YELLOW
-	elif health.is_dead:
-		modulate = Color.BLACK
-	else:
-		modulate = Color.WHITE
+	modulate = Color("eda031") if iframes.time_left > 0.0 else Color.WHITE
 
 
 func take_damage(damage: int = 1) -> void:
-	if iframes.time_left == 0.0:
-		health.take_damage(damage)
+	if Config.godmode or health.is_dead or iframes.time_left > 0.0:
+		return
+	health.take_damage(damage)
+	if not health.is_dead:
 		iframes.start()
 
 

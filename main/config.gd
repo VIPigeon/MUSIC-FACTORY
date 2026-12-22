@@ -3,7 +3,6 @@ class_name ConfigGlobal extends Node
 @export_category("Player")
 @export var player_speed: float = 40.0
 @export var player_health: int = 6
-@export var endgame_survival_time: float = 30.0
 @export_range(0, 500, 5.0) var starting_money: int = 10
 
 

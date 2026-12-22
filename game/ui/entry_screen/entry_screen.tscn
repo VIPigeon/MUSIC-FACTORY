@@ -2,7 +2,6 @@
 
 [ext_resource type="Theme" uid="uid://b2ukcd7owyrkd" path="res://game/ui/theme/theme.tres" id="1_6dtmf"]
 [ext_resource type="Script" uid="uid://dr6b20r7vsp41" path="res://game/ui/entry_screen/entry_screen.gd" id="2_248u7"]
-[ext_resource type="FontFile" uid="uid://b2o6uu8ijrgb6" path="res://game/ui/theme/megamax.ttf" id="2_mjf70"]
 
 [node name="EntryScreen" type="Control" unique_id=960730296]
 layout_mode = 3
@@ -32,11 +31,10 @@ theme_override_constants/separation = 36
 
 [node name="Text" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1934654720]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9607843, 0.9098039, 0.81960785, 1)
-theme_override_colors/font_shadow_color = Color(0.4117647, 0.3882353, 0.34901962, 1)
+theme_override_colors/font_color = Color(0.90588236, 1, 0.93333334, 1)
+theme_override_colors/font_shadow_color = Color(0.15294118, 0.16078432, 0.27450982, 1)
 theme_override_constants/line_spacing = 6
 theme_override_constants/shadow_offset_x = 0
-theme_override_fonts/font = ExtResource("2_mjf70")
 theme_override_font_sizes/font_size = 16
 text = "You bought an abandoned MUSIC FACTORY.
 
@@ -46,13 +44,12 @@ autowrap_mode = 2
 [node name="Hint" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1316563743]
 layout_mode = 2
 theme = ExtResource("1_6dtmf")
-theme_override_colors/font_color = Color(1, 0.9019608, 0.44313726, 1)
-theme_override_colors/font_shadow_color = Color(0.5372549, 0.42745098, 0.10980392, 1)
+theme_override_colors/font_color = Color(0.92941177, 0.627451, 0.19215687, 1)
+theme_override_colors/font_shadow_color = Color(0.15294118, 0.16078432, 0.27450982, 1)
 theme_override_constants/line_spacing = 2
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 1
-theme_override_fonts/font = ExtResource("2_mjf70")
 theme_override_font_sizes/font_size = 16
 text = "Earn money from the MUSIC FACTORY
 Spend money to restore the MUSIC FACTORY"
@@ -66,8 +63,8 @@ size_flags_vertical = 8
 layout_mode = 2
 size_flags_vertical = 8
 theme = ExtResource("1_6dtmf")
-theme_override_colors/font_color = Color(0.9607843, 0.9098039, 0.81960785, 1)
-theme_override_colors/font_shadow_color = Color(0.4117647, 0.3882353, 0.34901962, 1)
+theme_override_colors/font_color = Color(0.90588236, 1, 0.93333334, 1)
+theme_override_colors/font_shadow_color = Color(0.15294118, 0.16078432, 0.27450982, 1)
 theme_override_constants/shadow_offset_x = 0
 theme_override_font_sizes/font_size = 16
 text = "<Press Z to continue>"

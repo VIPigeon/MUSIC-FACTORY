@@ -123,6 +123,8 @@ func _load_level(number: int) -> void:
 
 
 func _on_exit() -> void:
+	if health.is_dead:
+		return
 	var next := _level_number + 1
 	if not ResourceLoader.exists(LEVEL_PATH % next, "PackedScene"):
 		for sound_player in _sound_players.values():
@@ -144,7 +146,6 @@ func _prepare_sound_players(track: TowerTrack) -> void:
 
 
 func _on_beat(_tact: int, beat: int) -> void:
-	var sounds_to_play: Dictionary[AudioStream, bool] = {}
 	for controller in _tower_controllers:
 		for tower in controller.towers:
 			if tower is Triangle and not tower.hit_pending:
@@ -152,7 +153,5 @@ func _on_beat(_tact: int, beat: int) -> void:
 			var sound := tower.track.sound_at(beat)
 			if sound != null:
 				tower.shoot()
-				sounds_to_play[sound] = true
-
-	for sound in sounds_to_play:
-		_sound_players[sound].play()
+				if music_director.claim_sound(sound):
+					_sound_players[sound].play()
