@@ -1,11 +1,11 @@
-[gd_scene format=4 uid="uid://tu26rc6ylv07"]
+[gd_scene format=3 uid="uid://tu26rc6ylv07"]
 
 [ext_resource type="Script" uid="uid://db8kqf0185gpr" path="res://game/slam_enemy/slam_enemy.gd" id="1_t5ai4"]
 [ext_resource type="SpriteFrames" uid="uid://bu3nsnfde6ci2" path="res://game/slam_enemy/sprite_frames.tres" id="2_frames"]
 [ext_resource type="AudioStream" uid="uid://diawmfhx8tguu" path="res://resource/sound/marble_factory_single/BLOCK_01_Kick_01.wav" id="3_kick"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2wii"]
-size = Vector2(13.5, 16)
+size = Vector2(13.5, 6)
 
 [node name="SlamEnemy" type="Area2D" unique_id=1104810862]
 collision_layer = 32
@@ -16,7 +16,7 @@ sprite_frames = ExtResource("2_frames")
 animation = &"flight"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1234665516]
-position = Vector2(-1, 0)
+position = Vector2(-1, 3)
 shape = SubResource("RectangleShape2D_g2wii")
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=753652750]

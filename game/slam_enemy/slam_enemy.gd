@@ -83,7 +83,7 @@ func _on_area_entered(area: Area2D) -> void:
 
 
 func _on_wall_hit() -> void:
-	if is_visible_in_tree():
+	if is_visible_in_tree() and music_director.claim_sound(sound.stream):
 		sound.play()
 
 	var moving_positive := reverse_order == _is_moving_back

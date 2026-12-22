@@ -2,9 +2,6 @@ class_name ExitDoor extends Node2D
 
 signal exited
 
-# Золото 🥇
-const TOWERS_LEFT_COUNTER_TEXT_COLOR := Color("ffe671")
-
 @export var cost := 0
 
 @onready var shop: TowerOnSale = $Shop
@@ -24,10 +21,6 @@ func _ready() -> void:
 
 func update_progress(active: int, total: int) -> void:
 	if shop.purchase_enabled:
-		return
-	if active < total:
-		shop.cost_label.add_theme_color_override(&"font_color", TOWERS_LEFT_COUNTER_TEXT_COLOR)
-		shop.cost_label.text = str(total - active)
 		return
 	shop.cost_label.add_theme_color_override(&"font_color", _price_color)
 	sprite.frame = 1

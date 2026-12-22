@@ -7,7 +7,7 @@
 offset_right = 40.0
 offset_bottom = 23.0
 theme = ExtResource("1_mhrqg")
-theme_override_colors/font_color = Color(0.5372549, 0.42745098, 0.10980392, 1)
+theme_override_colors/font_color = Color(0.92941177, 0.627451, 0.19215687, 1)
 text = "+1"
 
 [node name="KillParentAfterTimeout" parent="." unique_id=1780624502 instance=ExtResource("2_l3d2v")]

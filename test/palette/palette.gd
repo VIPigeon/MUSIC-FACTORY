@@ -13,6 +13,7 @@ func _ready() -> void:
 		if color_count % 4 == 0:
 			var hbox := HBoxContainer.new()
 			hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+			hbox.add_theme_constant_override("separation", 32)
 			swatches_root.add_child(hbox)
 			current_hbox = hbox
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg2cy6ipckd3i"
-path="res://.godot/imported/coin2.png-e03b3e991b15b0f15b3dde984e24bd5a.ctex"
+uid="uid://blexqq6tbcxml"
+path="res://.godot/imported/coin.png-16b6acbfba0edabdaadbbf75c2ce88b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/ui/hud/currency/coin2.png"
-dest_files=["res://.godot/imported/coin2.png-e03b3e991b15b0f15b3dde984e24bd5a.ctex"]
+source_file="res://game/ui/hud/currency/coin.png"
+dest_files=["res://.godot/imported/coin.png-16b6acbfba0edabdaadbbf75c2ce88b6.ctex"]
 
 [params]
 
