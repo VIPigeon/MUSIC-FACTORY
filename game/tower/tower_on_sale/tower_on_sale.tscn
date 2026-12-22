@@ -27,6 +27,7 @@ text = "-1"
 horizontal_alignment = 1
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1771246681]
+collision_layer = 8
 script = ExtResource("3_am0nq")
 metadata/_custom_type_script = "uid://0grkatmuhsl6"
 

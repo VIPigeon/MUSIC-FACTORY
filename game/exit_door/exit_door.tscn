@@ -16,7 +16,7 @@ hframes = 3
 
 [node name="ExitArea" type="Area2D" parent="." unique_id=957484945]
 position = Vector2(0, -10)
-collision_layer = 0
+collision_layer = 8
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea" unique_id=128200222]

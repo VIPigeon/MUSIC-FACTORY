@@ -303,6 +303,7 @@ script = ExtResource("1_8csaa")
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=837153339]
+collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1707870580]
 position = Vector2(-2.9802322e-07, -5.9604645e-08)
