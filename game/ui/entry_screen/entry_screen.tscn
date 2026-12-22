@@ -73,15 +73,3 @@ theme_override_font_sizes/font_size = 16
 text = "<Press Z to continue>"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="ControlX" type="Label" parent="MarginContainer/VBoxContainer2" unique_id=1144851092]
-layout_mode = 2
-size_flags_vertical = 8
-theme = ExtResource("1_6dtmf")
-theme_override_colors/font_color = Color(0.8666667, 0.3372549, 0.22352941, 1)
-theme_override_colors/font_shadow_color = Color(0.5294118, 0.20784314, 0.13725491, 1)
-theme_override_constants/shadow_offset_x = 0
-theme_override_font_sizes/font_size = 16
-text = "<Press X to play speedup>"
-horizontal_alignment = 1
-vertical_alignment = 1

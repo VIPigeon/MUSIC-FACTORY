@@ -12,7 +12,7 @@ tile_layers = {
 "walls": NodePath("walls")
 }
 
-[node name="walls" parent="." index="1" unique_id=1600587991 groups=["Wall"]]
+[node name="walls" parent="." index="1" unique_id=1851400953 groups=["Wall"]]
 
 [node name="Node2D" type="Node2D" parent="." index="7" unique_id=1362191263]
 script = ExtResource("2_86ka1")

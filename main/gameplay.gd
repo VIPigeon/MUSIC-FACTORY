@@ -56,7 +56,7 @@ func tick(delta: float) -> void:
 		#player.position = player.position.clamp(margin, hud	.size - margin)
 
 
-func create_base_game() -> void:
+func create_game() -> void:
 	if _level_number > 0:
 		return
 	_load_level(1)
@@ -67,10 +67,6 @@ func create_base_game() -> void:
 	gui_node.add_child(_hud)
 	_hud.currency.show_currency(player_bank.money.value)
 	player_bank.money.changed.connect(_hud.currency.show_currency)
-
-
-func create_speed_up() -> void:
-	create_base_game()
 
 
 func _load_level(number: int) -> void:
@@ -118,13 +114,6 @@ func _load_level(number: int) -> void:
 	_current_level = level
 	world_node.add_child(level)
 
-	var player := level.player
-	# фу.. 🦍
-	var slam_enemy := SLAM_ENEMY_SCENE.instantiate() as SlamEnemy
-	var lane_y := game_rect.size.y * (0.75 if player.position.y < game_rect.size.y * 0.5 else 0.25)
-	slam_enemy.position = Vector2(game_rect.position.x + 8.0, lane_y)
-	level.add_child(slam_enemy)
-	slam_enemy.setup(music_director, game_rect)
 
 func _on_exit() -> void:
 	var next := _level_number + 1
