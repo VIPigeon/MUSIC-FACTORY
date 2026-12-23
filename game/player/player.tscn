@@ -7,7 +7,7 @@
 size = Vector2(12, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2hq7w"]
-size = Vector2(3.333333, 3.2388663)
+size = Vector2(2.1528525, 2)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_b2mth"]
 atlas = ExtResource("2_b2mth")
@@ -306,7 +306,7 @@ shape = SubResource("RectangleShape2D_wall")
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1707870580]
-position = Vector2(-2.9802322e-07, -5.9604645e-08)
+position = Vector2(-5.9604645e-08, -5.9604645e-08)
 scale = Vector2(2.787, 4)
 shape = SubResource("RectangleShape2D_2hq7w")
 

@@ -4,7 +4,7 @@
 
 [node name="Config" type="Node" unique_id=1449186836]
 script = ExtResource("1_x1050")
-player_speed = 60.0
+player_speed = 100.0
 starting_money = 100
 bpm = 90.0
 tower_buy_animation_min_delay = 0.05
